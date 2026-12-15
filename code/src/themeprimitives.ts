@@ -141,9 +141,9 @@ export const getDesignTokens = (mode: PaletteMode) => {
                 main: red[400],
                 dark: red[800],
                 ...(mode === "dark" && {
-                    light: red[400],
-                    main: red[500],
-                    dark: red[700]
+                    light: red[200],
+                    main: red[300],
+                    dark: red[400]
                 })
             },
             success: {
@@ -312,10 +312,11 @@ export const colorSchemes = {
                 main: orange[500],
                 dark: orange[700]
             },
+            // Sötét háttéren a red[500] (hsl(0, 90%, 30%)) alig olvasható, ezért világosabb
             error: {
-                light: red[400],
-                main: red[500],
-                dark: red[700]
+                light: red[200],
+                main: red[300],
+                dark: red[400]
             },
             success: {
                 light: green[400],

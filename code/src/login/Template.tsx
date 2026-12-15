@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { clsx } from "keycloakify/tools/clsx";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { TemplateProps } from "keycloakify/login/TemplateProps";
 import { getKcClsx } from "keycloakify/login/lib/kcClsx";
@@ -8,11 +7,20 @@ import { useInitialize } from "keycloakify/login/Template.useInitialize";
 import type { I18n } from "./i18n";
 import type { KcContext } from "./KcContext";
 import "../style.css";
+import "./kc-pages.css";
 import { Container } from "../components/Container";
 import { CustomCard } from "../components/CustomCard";
-import { Box, Button, FormLabel, Link, Menu, MenuItem, Stack, Typography } from "@mui/material";
+import { CARD_PADDING } from "../components/cardPadding";
+import { Alert, Box, Button, Divider, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from "@mui/material";
+import LanguageIcon from "@mui/icons-material/Language";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ColorModeSelect from "../themes/ColorModeSelect";
 
+/**
+ * Minden login oldal kerete: fejléc (realm neve), kártya címmel, nyelvválasztóval, üzenettel,
+ * a lap tartalmával és lábléccel. A gyári Keycloakify oldalak (DefaultPage) is ezt kapják, a
+ * mezőiket és gombjaikat a kc-pages.css igazítja ugyanehhez a kinézethez.
+ */
 export default function Template(props: TemplateProps<KcContext, I18n>) {
     const {
         displayInfo = false,
@@ -32,32 +40,16 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
 
     const { kcClsx } = getKcClsx({ doUseDefaultCss, classes });
 
-    const { msg, msgStr, currentLanguage, enabledLanguages } = i18n;
+    const { msg, msgStr } = i18n;
 
     const { realm, auth, url, message, isAppInitiatedAction } = kcContext;
-
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
 
     useEffect(() => {
         document.title = documentTitle ?? msgStr("loginTitle", kcContext.realm.displayName);
     }, []);
 
-    useSetClassName({
-        qualifiedName: "html",
-        className: kcClsx("kcHtmlClass")
-    });
-
-    useSetClassName({
-        qualifiedName: "body",
-        className: bodyClassName ?? kcClsx("kcBodyClass")
-    });
+    useSetClassName({ qualifiedName: "html", className: kcClsx("kcHtmlClass") });
+    useSetClassName({ qualifiedName: "body", className: bodyClassName ?? kcClsx("kcBodyClass") });
 
     const { isReadyToRender } = useInitialize({ kcContext, doUseDefaultCss });
 
@@ -65,140 +57,160 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
         return null;
     }
 
+    // QR-kódos bejelentkezésnél asztalon a form mellett a QR-kód is elfér (lásd Login.tsx)
+    const isWide = kcContext.pageId === "login.ftl" && kcContext.qrLogin !== undefined;
+
+    const showUsername = auth !== undefined && auth.showUsername && !auth.showResetCredentials;
+
     return (
-        <Container direction="column" justifyContent="space-between">
-            <ColorModeSelect sx={{ position: "fixed", top: "1rem", right: "1rem" }} />
-            <div id="kc-header" className={kcClsx("kcHeaderClass")}>
-                <div id="kc-header-wrapper" style={{ textAlign: "center" }}>
+        <Container direction="column" alignItems="center">
+            <Box
+                component="header"
+                sx={{
+                    width: "100%",
+                    display: "grid",
+                    // Kis képernyőn a módválasztó külön sorban, hogy ne takarja a címet
+                    gridTemplateColumns: { xs: "1fr", sm: "1fr auto 1fr" },
+                    alignItems: "center",
+                    rowGap: 2,
+                    columnGap: 2
+                }}
+            >
+                <ColorModeSelect size="small" sx={{ gridColumn: { xs: 1, sm: 3 }, gridRow: 1, justifySelf: "end" }} />
+                <Typography
+                    id="kc-header-wrapper"
+                    component="div"
+                    sx={{
+                        gridColumn: { xs: 1, sm: 2 },
+                        gridRow: { xs: 2, sm: 1 },
+                        textAlign: "center",
+                        color: "text.primary",
+                        fontWeight: 500,
+                        textTransform: "uppercase",
+                        letterSpacing: { xs: "0.06em", sm: "0.12em" },
+                        fontSize: { xs: "1.125rem", sm: "1.5rem", md: "1.875rem" },
+                        lineHeight: 1.3,
+                        "& img": { maxHeight: { xs: 40, sm: 56 }, verticalAlign: "middle" }
+                    }}
+                >
                     {msg("loginTitleHtml", realm.displayNameHtml)}
-                </div>
-            </div>
-            <CustomCard variant="outlined">
-                <Stack spacing={2} direction={"column"}>
-                    {enabledLanguages.length > 1 && (
-                        <Box className={kcClsx("kcLocaleMainClass")} sx={{ alignSelf: "flex-end" }}>
-                            <Box className={kcClsx("kcLocaleWrapperClass")}>
-                                <Box className={clsx("menu-button-links", kcClsx("kcLocaleDropDownClass"))}>
-                                    <Button
-                                        tabIndex={1}
-                                        sx={{ padding: 0 }}
-                                        aria-label={msgStr("languages")}
-                                        aria-haspopup="true"
-                                        aria-expanded={open ? "true" : undefined}
-                                        aria-controls={open ? "language-switch1" : undefined}
-                                        onClick={handleClick}
-                                    >
-                                        {currentLanguage.label}
-                                    </Button>
-                                    <Menu
-                                        anchorEl={anchorEl}
-                                        open={open}
-                                        onClose={handleClose}
-                                        role="menu"
-                                        tabIndex={-1}
-                                        aria-labelledby="kc-current-locale-link"
-                                        aria-activedescendant=""
-                                        id="language-switch1"
-                                        className={kcClsx("kcLocaleListClass")}
-                                    >
-                                        {enabledLanguages.map(({ languageTag, label, href }, i) => (
-                                            <MenuItem key={languageTag} className={kcClsx("kcLocaleListItemClass")} role="none">
-                                                <Link role="menuitem" id={`language-${i + 1}`} className={kcClsx("kcLocaleItemClass")} href={href}>
-                                                    {label}
-                                                </Link>
-                                            </MenuItem>
-                                        ))}
-                                    </Menu>
-                                </Box>
-                            </Box>
-                        </Box>
+                </Typography>
+            </Box>
+
+            <CustomCard variant="outlined" sx={isWide ? { maxWidth: { md: "900px" } } : undefined}>
+                <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={2}>
+                    {showUsername ? (
+                        <Stack id="kc-username" direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
+                            <Typography component="h1" variant="h5" noWrap>
+                                {auth.attemptedUsername}
+                            </Typography>
+                            <Tooltip title={msgStr("restartLoginTooltip")}>
+                                <IconButton id="reset-login" href={url.loginRestartFlowUrl} aria-label={msgStr("restartLoginTooltip")} size="small">
+                                    <RestartAltIcon fontSize="small" />
+                                </IconButton>
+                            </Tooltip>
+                        </Stack>
+                    ) : (
+                        <Typography id="kc-page-title" component="h1" variant="h5" sx={{ fontWeight: 600 }}>
+                            {headerNode}
+                        </Typography>
                     )}
-                    {(() => {
-                        const node = !(auth !== undefined && auth.showUsername && !auth.showResetCredentials) ? (
-                            <h1 id="kc-page-title">{headerNode}</h1>
-                        ) : (
-                            <Box id="kc-username" className={kcClsx("kcFormGroupClass")}>
-                                <FormLabel sx={{ fontSize: "1.2rem" }}>{auth.attemptedUsername}</FormLabel>
-                                <Link id="reset-login" href={url.loginRestartFlowUrl} aria-label={msgStr("restartLoginTooltip")}>
-                                    <Box className="kc-login-tooltip">
-                                        <i className={kcClsx("kcResetFlowIcon")}></i>
-                                        <Typography component={"span"} className="kc-tooltip-text" sx={{ zIndex: "200", fontSize: ".8rem" }}>
-                                            {msg("restartLoginTooltip")}
-                                        </Typography>
-                                    </Box>
-                                </Link>
-                            </Box>
-                        );
-
-                        if (displayRequiredFields) {
-                            return (
-                                <div className={kcClsx("kcContentWrapperClass")}>
-                                    <div className={clsx(kcClsx("kcLabelWrapperClass"), "subtitle")}>
-                                        <span className="subtitle">
-                                            <span className="required">*</span>
-                                            {msg("requiredFields")}
-                                        </span>
-                                    </div>
-                                    <div className="col-md-10">{node}</div>
-                                </div>
-                            );
-                        }
-
-                        return node;
-                    })()}
+                    <LocaleSwitch i18n={i18n} />
                 </Stack>
-                <div id="kc-content">
-                    <div id="kc-content-wrapper">
-                        {/* App-initiated actions should not see warning messages about the need to complete the action during login. */}
-                        {displayMessage && message !== undefined && (message.type !== "warning" || !isAppInitiatedAction) && (
-                            <Box
-                                className={clsx(
-                                    `alert-${message.type}`,
-                                    kcClsx("kcAlertClass"),
-                                    `pf-m-${message?.type === "error" ? "danger" : message.type}`
-                                )}
-                                sx={{
-                                    marginBottom: "1rem"
-                                }}
-                            >
-                                <div className="pf-c-alert__icon">
-                                    {message.type === "success" && <span className={kcClsx("kcFeedbackSuccessIcon")}></span>}
-                                    {message.type === "warning" && <span className={kcClsx("kcFeedbackWarningIcon")}></span>}
-                                    {message.type === "error" && <span className={kcClsx("kcFeedbackErrorIcon")}></span>}
-                                    {message.type === "info" && <span className={kcClsx("kcFeedbackInfoIcon")}></span>}
-                                </div>
-                                <Typography component={"span"} className={kcClsx("kcAlertTitleClass")}>
-                                    {kcSanitize(message.summary)}
-                                </Typography>
-                            </Box>
-                        )}
-                        {children}
-                        {auth !== undefined && auth.showTryAnotherWayLink && (
-                            <form id="kc-select-try-another-way-form" action={url.loginAction} method="post">
-                                <div className={kcClsx("kcFormGroupClass")}>
-                                    <input type="hidden" name="tryAnotherWay" value="on" />
-                                    <a
-                                        href="#"
-                                        id="try-another-way"
-                                        onClick={() => {
-                                            document.forms["kc-select-try-another-way-form" as never].submit();
-                                            return false;
-                                        }}
-                                    >
-                                        {msg("doTryAnotherWay")}
-                                    </a>
-                                </div>
-                            </form>
-                        )}
-                        {socialProvidersNode}
-                        {displayInfo && (
-                            <Box sx={{ margin: "20px -40px -30px" }}>
-                                <Box sx={{ padding: "15px 35px", borderTop: "1px solid rgba(51, 60, 77, 0.6)" }}>{infoNode}</Box>
-                            </Box>
-                        )}
-                    </div>
-                </div>
+
+                {displayRequiredFields && (
+                    <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
+                        <Box component="span" sx={{ color: "error.main" }}>
+                            *
+                        </Box>{" "}
+                        {msg("requiredFields")}
+                    </Typography>
+                )}
+
+                {/* Az alkalmazásból indított műveleteknél nem kell figyelmeztetés a művelet befejezéséről */}
+                {displayMessage && message !== undefined && (message.type !== "warning" || !isAppInitiatedAction) && (
+                    <Alert severity={message.type} variant="outlined" className={kcClsx("kcAlertClass")}>
+                        <span className={kcClsx("kcAlertTitleClass")} dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />
+                    </Alert>
+                )}
+
+                <Box id="kc-content">
+                    <Box id="kc-content-wrapper">{children}</Box>
+                </Box>
+
+                {auth !== undefined && auth.showTryAnotherWayLink && (
+                    <form id="kc-select-try-another-way-form" action={url.loginAction} method="post">
+                        <input type="hidden" name="tryAnotherWay" value="on" />
+                        <Link
+                            component="button"
+                            type="submit"
+                            id="try-another-way"
+                            variant="body2"
+                            sx={{ background: "none", border: "none", p: 0, cursor: "pointer" }}
+                        >
+                            {msg("doTryAnotherWay")}
+                        </Link>
+                    </form>
+                )}
+
+                {socialProvidersNode}
+
+                {displayInfo && (
+                    <Box id="kc-info" sx={negativeMargins}>
+                        <Divider />
+                        <Box id="kc-info-wrapper" sx={{ px: { xs: CARD_PADDING.xs, sm: CARD_PADDING.sm }, py: 2.5, fontSize: "0.875rem" }}>
+                            {infoNode}
+                        </Box>
+                    </Box>
+                )}
             </CustomCard>
         </Container>
+    );
+}
+
+/** A lábléc a kártya széléig ér: ugyanannyival lóg ki, amennyi a kártya belső margója */
+const negativeMargins = {
+    mx: { xs: CARD_PADDING.xs * -1, sm: CARD_PADDING.sm * -1 },
+    mb: { xs: CARD_PADDING.xs * -1, sm: CARD_PADDING.sm * -1 }
+};
+
+function LocaleSwitch(props: { i18n: I18n }) {
+    const { currentLanguage, enabledLanguages, msgStr } = props.i18n;
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+    if (enabledLanguages.length <= 1) return null;
+
+    const open = anchorEl !== null;
+
+    return (
+        <Box id="kc-locale" sx={{ flex: "none" }}>
+            <Button
+                size="small"
+                variant="text"
+                color="inherit"
+                startIcon={<LanguageIcon fontSize="small" />}
+                aria-label={msgStr("languages")}
+                aria-haspopup="true"
+                aria-expanded={open ? "true" : undefined}
+                aria-controls={open ? "language-switch1" : undefined}
+                onClick={event => setAnchorEl(event.currentTarget)}
+                sx={{ color: "text.secondary", fontWeight: 500, minWidth: 0 }}
+            >
+                {currentLanguage.label}
+            </Button>
+            <Menu id="language-switch1" anchorEl={anchorEl} open={open} onClose={() => setAnchorEl(null)}>
+                {enabledLanguages.map(({ languageTag, label, href }, i) => (
+                    <MenuItem
+                        key={languageTag}
+                        component="a"
+                        href={href}
+                        id={`language-${i + 1}`}
+                        selected={languageTag === currentLanguage.languageTag}
+                    >
+                        {label}
+                    </MenuItem>
+                ))}
+            </Menu>
+        </Box>
     );
 }

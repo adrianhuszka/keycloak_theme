@@ -38,6 +38,10 @@ export default function UserProfileFormFields(props: UserProfileFormFieldsProps<
     return (
         <>
             {formFieldStates.map(({ attribute, displayableErrors, valueOrValues }) => {
+                // A nyelvet a nyelvválasztó állítja (a Keycloak a választott nyelvet menti a fiókhoz),
+                // nyers "locale" szövegmezőként nincs értelme megjelenni
+                if (attribute.name === "locale") return null;
+
                 return (
                     <Fragment key={attribute.name}>
                         <GroupLabel attribute={attribute} groupNameRef={groupNameRef} i18n={i18n} kcClsx={kcClsx} />

@@ -1,0 +1,521 @@
+/*
+ * A Keycloakify gyári oldalai (DefaultPage: elfelejtett jelszó, OTP, jelszócsere, kijelentkezés, hibaoldal, …)
+ * a MUI téma kinézetével.
+ *
+ * A PatternFly CSS ki van kapcsolva (doUseDefaultCss=false, lásd KcPage.tsx). A Keycloakify minden elemre
+ * ráteszi az osztálykulcsot (pl. class="kcInputClass"), itt ezeket formázzuk. A színek a MUI téma
+ * CSS-változói (--template-…), így sötét és világos módban is a témát követik. Az értékek a
+ * themes/customizations/input.tsx-ben lévő MUI mezőkkel és gombokkal egyeznek.
+ */
+
+#kc-content-wrapper {
+    font-size: 0.875rem;
+    color: var(--template-palette-text-primary);
+}
+
+#kc-content-wrapper > * + * {
+    margin-top: 16px;
+}
+
+#kc-content-wrapper p:not([class*="MuiTypography"]) {
+    margin: 0 0 12px;
+    line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- űrlap szerkezet */
+
+.kcFormClass,
+.kcFormSettingClass,
+#kc-form-options,
+.kcFormButtonsClass {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+}
+
+.kcFormGroupClass {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+/* A .kcFormClass űrlapokban a gap adja a térközt, máshol az egymás utáni csoportok közé kell */
+:not(.kcFormClass) > .kcFormGroupClass + .kcFormGroupClass {
+    margin-top: 16px;
+}
+
+/* A felirat és a kötelező mező csillaga egy sorban */
+.kcLabelWrapperClass {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 0.875rem;
+    color: var(--template-palette-text-secondary);
+}
+
+#kc-content-wrapper .required {
+    color: var(--template-palette-error-main);
+}
+
+.kcLabelClass,
+.kcFormGroupHeader {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--template-palette-text-secondary);
+    margin: 0;
+}
+
+.kcFormGroupHeader {
+    font-weight: 600;
+    color: var(--template-palette-text-primary);
+}
+
+/* ---------------------------------------------------------------- mezők */
+
+.kcInputClass,
+.kcTextareaClass,
+#kc-content-wrapper select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.5rem;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--template-palette-text-primary);
+    background-color: var(--template-palette-background-default);
+    border: 1px solid var(--template-palette-divider);
+    border-radius: 8px;
+    outline: none;
+    transition: border 120ms ease-in;
+}
+
+.kcTextareaClass {
+    height: auto;
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.kcInputClass:hover,
+.kcTextareaClass:hover,
+#kc-content-wrapper select:hover {
+    border-color: hsl(220, 20%, 65%);
+}
+
+html[data-mui-color-scheme="dark"] .kcInputClass:hover,
+html[data-mui-color-scheme="dark"] .kcTextareaClass:hover,
+html[data-mui-color-scheme="dark"] #kc-content-wrapper select:hover {
+    border-color: hsl(220, 20%, 42%);
+}
+
+.kcInputClass:focus,
+.kcTextareaClass:focus,
+#kc-content-wrapper select:focus {
+    outline: 3px solid hsla(210, 98%, 42%, 0.5);
+    border-color: hsl(210, 98%, 48%);
+}
+
+.kcInputClass[aria-invalid="true"],
+.kcTextareaClass[aria-invalid="true"] {
+    border-color: var(--template-palette-error-main);
+}
+
+.kcInputClass::placeholder {
+    color: hsl(220, 20%, 42%);
+    opacity: 0.7;
+}
+
+.kcInputErrorMessageClass {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--template-palette-error-main);
+}
+
+.kcInputHelperTextBeforeClass,
+.kcInputHelperTextAfterClass {
+    font-size: 0.75rem;
+    color: var(--template-palette-text-secondary);
+}
+
+/* Jelszó mező a mutat / elrejt gombbal */
+.kcInputGroup {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.kcInputGroup .kcInputClass {
+    padding-right: 44px;
+}
+
+.kcFormPasswordVisibilityButtonClass {
+    position: absolute;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--template-palette-text-primary);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.kcFormPasswordVisibilityButtonClass:hover {
+    background-color: var(--template-palette-action-hover);
+}
+
+.kcFormPasswordVisibilityIconShow,
+.kcFormPasswordVisibilityIconHide {
+    display: block;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: var(--kc-icon) center / contain no-repeat;
+    mask: var(--kc-icon) center / contain no-repeat;
+}
+
+/* Material "Visibility" és "VisibilityOff" ikonok (a PatternFly Font Awesome-ja nincs betöltve) */
+.kcFormPasswordVisibilityIconShow {
+    --kc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5M12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5m0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3'/%3E%3C/svg%3E");
+}
+
+.kcFormPasswordVisibilityIconHide {
+    --kc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7M2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2m4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3z'/%3E%3C/svg%3E");
+}
+
+/* Jelölőnégyzet és rádiógomb */
+#kc-content-wrapper input[type="checkbox"],
+#kc-content-wrapper input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0 8px 0 0;
+    vertical-align: -3px;
+    accent-color: hsl(210, 98%, 42%);
+    cursor: pointer;
+}
+
+#kc-content-wrapper .checkbox label,
+#kc-content-wrapper .radio label,
+.kcCheckLabelClass,
+.kcInputClassRadioLabel {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.875rem;
+    color: var(--template-palette-text-primary);
+    cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- gombok */
+
+.kcButtonClass {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 2.5rem;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 100ms ease-in;
+}
+
+.kcButtonClass:focus-visible {
+    outline: 3px solid hsla(210, 98%, 48%, 0.5);
+    outline-offset: 2px;
+}
+
+.kcButtonClass:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.kcButtonBlockClass {
+    width: 100%;
+}
+
+/* Elsődleges gomb: világos módban sötét, sötét módban világos (mint a MUI "contained") */
+.kcButtonPrimaryClass {
+    color: white;
+    background-color: hsl(220, 35%, 3%);
+    background-image: linear-gradient(to bottom, hsl(220, 20%, 25%), hsl(220, 30%, 6%));
+    box-shadow:
+        inset 0 1px 0 hsl(220, 20%, 35%),
+        inset 0 -1px 0 1px hsl(220, 0%, 0%);
+    border: 1px solid hsl(220, 20%, 25%);
+}
+
+.kcButtonPrimaryClass:hover:not(:disabled) {
+    background-image: none;
+    background-color: hsl(220, 20%, 25%);
+    box-shadow: none;
+}
+
+html[data-mui-color-scheme="dark"] .kcButtonPrimaryClass {
+    color: black;
+    background-color: hsl(220, 35%, 97%);
+    background-image: linear-gradient(to bottom, hsl(220, 30%, 94%), hsl(220, 35%, 97%));
+    box-shadow: inset 0 -1px 0 hsl(220, 30%, 80%);
+    border: 1px solid hsl(220, 35%, 97%);
+}
+
+html[data-mui-color-scheme="dark"] .kcButtonPrimaryClass:hover:not(:disabled) {
+    background-image: none;
+    background-color: hsl(220, 20%, 80%);
+    box-shadow: none;
+}
+
+/* Másodlagos gomb (pl. "Mégse", "Kijelentkezés más eszközökről"): mint a MUI "outlined" */
+.kcButtonDefaultClass,
+.kcFormSocialAccountListButtonClass {
+    color: var(--template-palette-text-primary);
+    background-color: hsla(220, 35%, 97%, 0.3);
+    border: 1px solid hsl(220, 20%, 88%);
+}
+
+.kcButtonDefaultClass:hover:not(:disabled),
+.kcFormSocialAccountListButtonClass:hover {
+    background-color: hsl(220, 30%, 94%);
+    border-color: hsl(220, 20%, 80%);
+}
+
+html[data-mui-color-scheme="dark"] .kcButtonDefaultClass,
+html[data-mui-color-scheme="dark"] .kcFormSocialAccountListButtonClass {
+    background-color: hsl(220, 30%, 6%);
+    border-color: hsl(220, 20%, 25%);
+}
+
+html[data-mui-color-scheme="dark"] .kcButtonDefaultClass:hover:not(:disabled),
+html[data-mui-color-scheme="dark"] .kcFormSocialAccountListButtonClass:hover {
+    background-color: hsl(220, 35%, 3%);
+    border-color: hsl(220, 20%, 35%);
+}
+
+/* ---------------------------------------------------------------- linkek */
+
+#kc-content-wrapper a:not(.kcButtonClass):not(.MuiButtonBase-root):not(.MuiLink-root),
+#kc-info-wrapper a:not(.MuiLink-root) {
+    color: var(--template-palette-text-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+        in srgb,
+        var(--template-palette-text-secondary) 40%,
+        transparent
+    );
+    text-underline-offset: 3px;
+}
+
+#kc-content-wrapper
+    a:not(.kcButtonClass):not(.MuiButtonBase-root):not(.MuiLink-root):hover,
+#kc-info-wrapper a:not(.MuiLink-root):hover {
+    text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------------------------- közösségi bejelentkezés (gyári oldalakon) */
+
+.kcFormSocialAccountSectionClass hr {
+    border: none;
+    border-top: 1px solid var(--template-palette-divider);
+    margin: 8px 0 16px;
+}
+
+.kcFormSocialAccountSectionClass h2 {
+    margin: 0 0 12px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: center;
+    color: var(--template-palette-text-secondary);
+}
+
+.kcFormSocialAccountListClass {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kcFormSocialAccountListButtonClass {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* Google ikon (a gyári oldalak a Font Awesome "fa-google" osztályát kapják) */
+.kcCommonLogoIdP.fa-google {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFC107' d='M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5'/%3E%3Cpath fill='%23FF3D00' d='m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7'/%3E%3Cpath fill='%234CAF50' d='M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44'/%3E%3Cpath fill='%231976D2' d='M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- választható hitelesítők, OTP eszközök */
+
+.kcSelectAuthListClass {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kcSelectAuthListItemClass,
+.kcLoginOTPListClass label {
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    font: inherit;
+    text-align: left;
+    color: var(--template-palette-text-primary);
+    background: transparent;
+    border: 1px solid var(--template-palette-divider);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.kcSelectAuthListItemClass:hover,
+.kcLoginOTPListClass label:hover {
+    background-color: var(--template-palette-action-hover);
+}
+
+.kcSelectAuthListItemIconClass {
+    display: none;
+}
+
+.kcSelectAuthListItemBodyClass,
+.kcSelectAuthListItemFillClass {
+    flex: 1;
+}
+
+.kcSelectAuthListItemHeadingClass {
+    font-weight: 600;
+}
+
+.kcSelectAuthListItemDescriptionClass {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: var(--template-palette-text-secondary);
+}
+
+.kcSelectAuthListItemArrowClass::after {
+    content: "›";
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--template-palette-text-secondary);
+}
+
+.kcSelectAuthListItemArrowIconClass {
+    display: none;
+}
+
+.kcLoginOTPListClass {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kcLoginOTPListInputClass {
+    position: absolute;
+    opacity: 0;
+}
+
+.kcLoginOTPListInputClass:checked + label {
+    border-color: hsl(210, 98%, 48%);
+    outline: 2px solid hsla(210, 98%, 42%, 0.4);
+}
+
+.kcLoginOTPListItemIconClass {
+    display: none;
+}
+
+.kcLoginOTPListItemTitleClass {
+    font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- mobil hitelesítő beállítása (TOTP) */
+
+#kc-totp-settings {
+    margin: 0 0 16px;
+    padding-left: 20px;
+}
+
+#kc-totp-settings > li {
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+#kc-totp-settings p {
+    margin: 0 0 8px;
+}
+
+#kc-totp-supported-apps {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--template-palette-text-secondary);
+}
+
+#kc-totp-secret-qr-code {
+    display: block;
+    width: 168px;
+    height: 168px;
+    margin: 8px 0;
+    padding: 12px;
+    background: white;
+    border-radius: 12px;
+}
+
+#kc-totp-secret-key {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    word-break: break-all;
+}
+
+/* ---------------------------------------------------------------- helyreállító kódok */
+
+.kcRecoveryCodesList {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    list-style: none;
+    border: 1px solid var(--template-palette-divider);
+    border-radius: 8px;
+}
+
+.kcRecoveryCodesActions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.kcRecoveryCodesActions button {
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--template-palette-text-primary);
+    background: transparent;
+    border: 1px solid var(--template-palette-divider);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+}

@@ -358,3 +358,30 @@ export const WithSocialProvidersAndWithoutRememberMe: Story = {
         />
     )
 };
+
+/** QR-kódos bejelentkezés (qr-login-extension). A kép csak minta; a valódit a Keycloak adja. */
+const qrLoginMock = {
+    id: "mock",
+    scanUrl: "https://keycloak.example.com/realms/master/qr-login/s/mock",
+    statusUrl: "/qr-login-status-mock",
+    qrImage:
+        "data:image/svg+xml;base64," +
+        btoa(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3z"/></svg>'
+        ),
+    expiresIn: 300,
+    pollInterval: 2,
+    formParam: "qr_login"
+};
+
+export const WithQrLogin: Story = {
+    render: () => <KcPageStory kcContext={{ qrLogin: { ...qrLoginMock, status: "pending" } }} />
+};
+
+export const WithQrLoginScanned: Story = {
+    render: () => <KcPageStory kcContext={{ qrLogin: { ...qrLoginMock, status: "scanned" } }} />
+};
+
+export const WithQrLoginExpired: Story = {
+    render: () => <KcPageStory kcContext={{ qrLogin: { ...qrLoginMock, status: "expired" } }} />
+};

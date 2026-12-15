@@ -49,6 +49,7 @@ export default function Register(props: RegisterProps) {
                     gap: 2
                 }}
                 id="kc-register-form"
+                className={kcClsx("kcFormClass")}
                 action={url.registrationAction}
                 method="post"
             >

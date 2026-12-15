@@ -1,8 +1,8 @@
-body {
-    background-color: hsl(220, 35%, 3%) !important;
-    background-image: radial-gradient(
-        at 50% 50%,
-        rgba(0, 41, 82, 0.5),
-        rgb(9, 11, 17)
-    ) !important;
+/* A háttér a Container-en van (sötét / világos mód szerint); a body csak a túlgörgetésnél látszik */
+html[data-mui-color-scheme="dark"] body {
+    background-color: hsl(220, 35%, 3%);
+}
+
+html[data-mui-color-scheme="light"] body {
+    background-color: hsl(220, 30%, 92%);
 }

@@ -68,6 +68,12 @@ export const inputsCustomizations: Components<Theme> = {
               "&:active": {
                 backgroundColor: gray[800],
               },
+              // Letiltva is olvasható maradjon (a MUI alapból szürkére állítja a szöveget, ami a
+              // világos gombon eltűnik): ugyanaz a gomb, csak halványabban
+              "&.Mui-disabled": {
+                color: "white",
+                opacity: 0.45,
+              },
               ...theme.applyStyles("dark", {
                 color: "black",
                 backgroundColor: gray[50],
@@ -81,6 +87,10 @@ export const inputsCustomizations: Components<Theme> = {
                 },
                 "&:active": {
                   backgroundColor: gray[400],
+                },
+                "&.Mui-disabled": {
+                  color: "black",
+                  opacity: 0.45,
                 },
               }),
             },
@@ -400,6 +410,11 @@ export const inputsCustomizations: Components<Theme> = {
         [`&.${outlinedInputClasses.focused}`]: {
           outline: `3px solid ${alpha(brand[500], 0.5)}`,
           borderColor: brand[400],
+        },
+        // Hibás mező: piros keret (eddig csak a mező alatti szöveg jelezte). CSS változó (theme.vars),
+        // hogy a sötét / világos mód hibaszínét kövesse
+        [`&.${outlinedInputClasses.error}`]: {
+          borderColor: ((theme as unknown as { vars?: Theme }).vars ?? theme).palette.error.main,
         },
         ...theme.applyStyles("dark", {
           "&:hover": {
