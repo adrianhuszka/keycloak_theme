@@ -51,13 +51,20 @@ cd qr-login-extension
 mvn package                     # → target/keycloak-qr-login.jar
 
 cd ../code
-npm run build-keycloak-theme    # → dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar
+npm run build-keycloak-theme    # → dist_keycloak/keycloak-theme-for-kc-26.2-and-above.jar (Keycloak 26.2+)
 ```
+
+A téma fióktémát (account) is tartalmaz, ezért a Keycloakify Keycloak-verziónként külön JAR-t készít;
+Keycloak 26.4-hez a `keycloak-theme-for-kc-26.2-and-above.jar` kell.
 
 ## Telepítés
 
-Mindkét JAR a Keycloak `providers` mappájába kerül, utána újraindítás. A régi téma JAR-t cseréld le
-(ugyanazzal a névvel felülírva, vagy a régit törölve: két téma JAR ugyanazzal a témanévvel ütközik).
+Mindkét JAR a Keycloak `providers` mappájába kerül, utána újraindítás.
+
+**A téma JAR-t a szerveren már meglévő fájlnévvel töltsd fel** (felülírva a régit), akkor is, ha a
+build más néven adta (a Keycloaknak mindegy a név). Ha egy korábban betöltött JAR-t törölsz és
+más néven teszel be újat, a Keycloak a következő induláskor elakadhat (`NoSuchFileException` a régi
+fájlnévre). Két téma JAR ugyanazzal a témanévvel pedig ütközik.
 
 ### Proxmox konténerben (LXC / CT), systemd szolgáltatásként
 
@@ -75,7 +82,8 @@ Mindkét JAR a Keycloak `providers` mappájába kerül, utána újraindítás. A
    ```bash
    # a Proxmox hoston, miután a két JAR-t oda felmásoltad (pl. /root alá)
    pct push <CTID> /root/keycloak-qr-login.jar /opt/keycloak/providers/keycloak-qr-login.jar
-   pct push <CTID> /root/keycloak-theme-for-kc-all-other-versions.jar /opt/keycloak/providers/keycloak-theme-for-kc-all-other-versions.jar
+   # a téma: az új build (…-26.2-and-above.jar) a szerveren lévő régi néven, felülírva
+   pct push <CTID> /root/keycloak-theme-for-kc-26.2-and-above.jar /opt/keycloak/providers/keycloak-theme-for-kc-all-other-versions.jar
    ```
 
 3. **Jogosultság, build, újraindítás.** A konténerben:
@@ -116,7 +124,7 @@ használtok (előre buildelt image), akkor saját image kell:
 
 ```dockerfile
 FROM quay.io/keycloak/keycloak:26.4.7 AS builder
-COPY keycloak-qr-login.jar keycloak-theme-for-kc-all-other-versions.jar /opt/keycloak/providers/
+COPY keycloak-qr-login.jar keycloak-theme-for-kc-26.2-and-above.jar /opt/keycloak/providers/
 RUN /opt/keycloak/bin/kc.sh build
 
 FROM quay.io/keycloak/keycloak:26.4.7

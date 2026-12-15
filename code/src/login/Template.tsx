@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { TemplateProps } from "keycloakify/login/TemplateProps";
 import { getKcClsx } from "keycloakify/login/lib/kcClsx";
@@ -11,10 +11,10 @@ import "./kc-pages.css";
 import { Container } from "../components/Container";
 import { CustomCard } from "../components/CustomCard";
 import { CARD_PADDING } from "../components/cardPadding";
-import { Alert, Box, Button, Divider, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from "@mui/material";
-import LanguageIcon from "@mui/icons-material/Language";
+import { SiteHeader } from "../components/SiteHeader";
+import { LocaleSwitch } from "../components/LocaleSwitch";
+import { Alert, Box, Divider, IconButton, Link, Stack, Tooltip, Typography } from "@mui/material";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
-import ColorModeSelect from "../themes/ColorModeSelect";
 
 /**
  * Minden login oldal kerete: fejléc (realm neve), kártya címmel, nyelvválasztóval, üzenettel,
@@ -64,38 +64,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
 
     return (
         <Container direction="column" alignItems="center">
-            <Box
-                component="header"
-                sx={{
-                    width: "100%",
-                    display: "grid",
-                    // Kis képernyőn a módválasztó külön sorban, hogy ne takarja a címet
-                    gridTemplateColumns: { xs: "1fr", sm: "1fr auto 1fr" },
-                    alignItems: "center",
-                    rowGap: 2,
-                    columnGap: 2
-                }}
-            >
-                <ColorModeSelect size="small" sx={{ gridColumn: { xs: 1, sm: 3 }, gridRow: 1, justifySelf: "end" }} />
-                <Typography
-                    id="kc-header-wrapper"
-                    component="div"
-                    sx={{
-                        gridColumn: { xs: 1, sm: 2 },
-                        gridRow: { xs: 2, sm: 1 },
-                        textAlign: "center",
-                        color: "text.primary",
-                        fontWeight: 500,
-                        textTransform: "uppercase",
-                        letterSpacing: { xs: "0.06em", sm: "0.12em" },
-                        fontSize: { xs: "1.125rem", sm: "1.5rem", md: "1.875rem" },
-                        lineHeight: 1.3,
-                        "& img": { maxHeight: { xs: 40, sm: 56 }, verticalAlign: "middle" }
-                    }}
-                >
-                    {msg("loginTitleHtml", realm.displayNameHtml)}
-                </Typography>
-            </Box>
+            <SiteHeader title={msg("loginTitleHtml", realm.displayNameHtml)} />
 
             <CustomCard variant="outlined" sx={isWide ? { maxWidth: { md: "900px" } } : undefined}>
                 <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={2}>
@@ -173,44 +142,3 @@ const negativeMargins = {
     mx: { xs: CARD_PADDING.xs * -1, sm: CARD_PADDING.sm * -1 },
     mb: { xs: CARD_PADDING.xs * -1, sm: CARD_PADDING.sm * -1 }
 };
-
-function LocaleSwitch(props: { i18n: I18n }) {
-    const { currentLanguage, enabledLanguages, msgStr } = props.i18n;
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-    if (enabledLanguages.length <= 1) return null;
-
-    const open = anchorEl !== null;
-
-    return (
-        <Box id="kc-locale" sx={{ flex: "none" }}>
-            <Button
-                size="small"
-                variant="text"
-                color="inherit"
-                startIcon={<LanguageIcon fontSize="small" />}
-                aria-label={msgStr("languages")}
-                aria-haspopup="true"
-                aria-expanded={open ? "true" : undefined}
-                aria-controls={open ? "language-switch1" : undefined}
-                onClick={event => setAnchorEl(event.currentTarget)}
-                sx={{ color: "text.secondary", fontWeight: 500, minWidth: 0 }}
-            >
-                {currentLanguage.label}
-            </Button>
-            <Menu id="language-switch1" anchorEl={anchorEl} open={open} onClose={() => setAnchorEl(null)}>
-                {enabledLanguages.map(({ languageTag, label, href }, i) => (
-                    <MenuItem
-                        key={languageTag}
-                        component="a"
-                        href={href}
-                        id={`language-${i + 1}`}
-                        selected={languageTag === currentLanguage.languageTag}
-                    >
-                        {label}
-                    </MenuItem>
-                ))}
-            </Menu>
-        </Box>
-    );
-}

@@ -1,21 +1,32 @@
 import { Theme, alpha, Components } from "@mui/material/styles";
-import { gray, orange } from "../../themeprimitives";
+import { brand, gray, green, orange, red } from "../../themeprimitives";
+
+// Az üzenet színe a típusától függ (eddig minden narancs volt, a sikeres mentés is)
+const alertRamps = { success: green, info: brand, warning: orange, error: red } as const;
 
 export const feedbackCustomizations: Components<Theme> = {
   MuiAlert: {
     styleOverrides: {
       root: ({ theme }) => ({
         borderRadius: 10,
-        backgroundColor: orange[100],
         color: theme.palette.text.primary,
-        border: `1px solid ${alpha(orange[300], 0.5)}`,
-        "& .MuiAlert-icon": {
-          color: orange[500],
-        },
-        ...theme.applyStyles("dark", {
-          backgroundColor: `${alpha(orange[900], 0.5)}`,
-          border: `1px solid ${alpha(orange[800], 0.5)}`,
-        }),
+        variants: Object.entries(alertRamps).map(([severity, ramp]) => ({
+          props: { severity: severity as keyof typeof alertRamps },
+          style: {
+            backgroundColor: ramp[100],
+            border: `1px solid ${alpha(ramp[300], 0.5)}`,
+            "& .MuiAlert-icon": {
+              color: ramp[500],
+            },
+            ...theme.applyStyles("dark", {
+              backgroundColor: `${alpha(ramp[900], 0.5)}`,
+              border: `1px solid ${alpha(ramp[800], 0.5)}`,
+              "& .MuiAlert-icon": {
+                color: ramp[300],
+              },
+            }),
+          },
+        })),
       }),
     },
   },
