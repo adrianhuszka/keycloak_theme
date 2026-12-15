@@ -75,6 +75,27 @@ export default function Account(props: { kcContext: Extract<KcContext, { pageId:
                 {/* Magyarul a vezetéknév áll elöl */}
                 {currentLanguage.languageTag === "hu" ? [lastName, firstName] : [firstName, lastName]}
 
+                {/*
+                 * A felhasználói profil saját mezői. Az OM-azonosító a realmben kötelező, ha a felhasználó
+                 * maga szerkeszti az adatait: nélküle a Keycloak a mentést elutasítja ("Please specify
+                 * attribute OM."), ezért mindig megjelenik, akkor is, ha még nincs kitöltve.
+                 */}
+                <Field
+                    id="OM"
+                    name="OM"
+                    label={msg("accountOmLabel")}
+                    required
+                    defaultValue={account.attributes?.OM ?? ""}
+                    error={errorOf("OM")}
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 11 } }}
+                />
+                {Object.entries(account.attributes ?? {})
+                    .filter(([name]) => !STANDARD_ATTRIBUTES.includes(name))
+                    .map(([name, value]) => (
+                        <Field key={name} id={name} name={name} label={name} defaultValue={value ?? ""} error={errorOf(name)} />
+                    ))}
+
                 <Stack id="kc-form-buttons" direction={{ xs: "column-reverse", sm: "row" }} alignItems={{ sm: "center" }} gap={1.5} sx={{ mt: 1 }}>
                     {referrer?.url && (
                         <Link href={referrer.url} variant="body2" sx={{ mr: "auto" }}>
@@ -93,3 +114,6 @@ export default function Account(props: { kcContext: Extract<KcContext, { pageId:
         </Template>
     );
 }
+
+/** Ezeket a fenti mezők kezelik; a többi profilmező (ha lesz) általános szövegmezőként jelenik meg */
+const STANDARD_ATTRIBUTES = ["username", "email", "firstName", "lastName", "OM", "locale"];

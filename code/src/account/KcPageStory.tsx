@@ -8,6 +8,7 @@ import { themeNames, kcEnvDefaults } from "../kc.gen";
 const kcContextExtension: KcContextExtension = {
     themeName: themeNames[0],
     realm: {},
+    account: {},
     properties: {
         ...kcEnvDefaults
     }

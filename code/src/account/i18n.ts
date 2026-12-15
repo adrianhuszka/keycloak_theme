@@ -12,6 +12,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
     .withCustomTranslations({
         en: {
             languages: "Languages",
+            accountOmLabel: "Student ID (OM)",
             showPassword: "Show password",
             hidePassword: "Hide password",
             accountManagementTitle: "Account management",
@@ -43,6 +44,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
         },
         hu: {
             languages: "Nyelvek",
+            accountOmLabel: "OM azonosító",
             showPassword: "Jelszó megjelenítése",
             hidePassword: "Jelszó elrejtése",
             accountManagementTitle: "Fiókkezelés",
